@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Navigate, useNavigate } from 'react-router-dom';
+import { mySubscriptionQuery } from '@/api/billingQueries';
 import { useAuth } from '@/auth';
 import { FEATURE_FLAGS } from '@/config/featureFlags';
 import { AppFooter, AuthCheckingScreen, HeaderUser } from '@/components/layout';
@@ -13,6 +15,7 @@ import { StoreGrid } from '@/components/store';
 import type { StoreItem } from '@/components/store';
 import ConfirmModal from '@/components/ui/ConfirmModal';
 import { getApiErrorMessage } from '@/api';
+import { toCurrentPlan } from '../Billing/billingView';
 import useSavedStores from './useSavedStores';
 
 // 소통 활동 내역은 아직 API가 없다.
@@ -62,6 +65,11 @@ const SectionHeading = ({
 const MyPage = () => {
   const navigate = useNavigate();
   const { user, status, isAuthenticated } = useAuth();
+  // 요금제 줄이 꺼져 있으면(BM_PHASE1) 구독 조회도 하지 않는다.
+  const { data: subscription } = useQuery(
+    mySubscriptionQuery(isAuthenticated && FEATURE_FLAGS.BM_PHASE1)
+  );
+  const currentPlan = toCurrentPlan(subscription);
   const [activeSavedFilter, setActiveSavedFilter] = useState(0);
   const [mobileView, setMobileView] = useState<MobileView>('overview');
   const {
@@ -172,8 +180,8 @@ const MyPage = () => {
       plan={
         FEATURE_FLAGS.BM_PHASE1
           ? {
-              // TODO(BE): 내 요금제 조회 API 연동. 결제 연동 전이라 모두 FREE다.
-              label: 'FREE 요금제',
+              // 구독 정보를 받기 전이나 조회 실패 시에는 요금제 이름을 비워 둔다.
+              label: currentPlan ? `${currentPlan} 요금제` : undefined,
               onPaymentsClick: () => navigate('/mypage/payments'),
               onPricingClick: () => navigate('/pricing'),
             }

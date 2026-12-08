@@ -9,7 +9,8 @@ interface ProfileSummaryCardProps {
   onSettingsClick?: () => void;
   /** BM 1차: 넘기면 요금제 줄과 [결제 내역] [요금제 보기] 버튼을 보여준다 */
   plan?: {
-    label: string;
+    /** 요금제 이름. 아직 모르면 생략하고 버튼만 보여준다 */
+    label?: string;
     onPaymentsClick: () => void;
     onPricingClick: () => void;
   };
@@ -88,8 +89,9 @@ const ProfileSummaryCard = ({
       </div>
       {plan && (
         <div className="mt-6">
-          <p className="text-center text-lg font-extrabold">
-            {plan.label} 사용 중
+          {/* 이름을 모르는 동안에도 자리를 유지해 버튼이 밀리지 않게 한다 */}
+          <p className="min-h-7 text-center text-lg font-extrabold">
+            {plan.label ? `${plan.label} 사용 중` : ''}
           </p>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <button
