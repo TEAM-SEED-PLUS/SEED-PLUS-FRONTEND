@@ -376,16 +376,10 @@ const WeatherDashboard = () => {
               </section>
             )}
 
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-              <EmptySectionCard
-                title="주간 브리핑"
-                message="더욱 풍부하게 상권 정보를 제공하기 위해 준비 중에 있습니다."
-              />
-              <EmptySectionCard
-                title="SEED+ 실시간 채팅"
-                message="채팅 서비스 준비 중에 있습니다."
-              />
-            </div>
+            <EmptySectionCard
+              title="주간 브리핑"
+              message="더욱 풍부하게 상권 정보를 제공하기 위해 준비 중에 있습니다."
+            />
           </div>
 
           {/* 우: 지금 뜨는 소식 */}
